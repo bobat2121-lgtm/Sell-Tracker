@@ -273,12 +273,12 @@ function tryPanel() {
   }
 }
 
-/* ---------- design: strands everywhere; the bitcoin meter can change ---------- */
+/* ---------- design: strands everywhere, a wave for bitcoin, which can change ---------- */
 let look;
 function setLook(id, keep) {
   if (!LOOKS[id]) id = Object.keys(LOOKS)[0];
   look = LOOKS[id];
-  if (keep) try { localStorage.setItem('btc-look', id); } catch {}
+  if (keep) try { localStorage.setItem('btc-look-2', id); } catch {}
   for (const b of document.querySelectorAll('#looks button')) b.setAttribute('aria-pressed', b.dataset.look === id);
   if (calm.matches) draw(0);
 }
@@ -322,10 +322,10 @@ const ZW = [0, 0.22, 0.58, 0.76, 1], ZX = [0.4, 1, 2, 2.5, 3.5];
 function zoneAt(x) { const c = Math.min(3.5, Math.max(0.4, x)), i = ZX.findIndex((v, j) => j < 4 && c <= ZX[j + 1]); return ZW[i] + ((c - ZX[i]) / (ZX[i + 1] - ZX[i])) * (ZW[i + 1] - ZW[i]); }
 function zones(t) {
   const b = fit($('#zone')); if (!b) return; const { g, w, h } = b, at = ease('zone', aim.zone || 0) * w, m = h / 2 + 4;
-  look.zone(g, w, m, t, at, ROSE);
+  const y = look.zone(g, w, m, t, at, ROSE) ?? m;
   g.font = '500 11.5px Plex, system-ui, sans-serif'; g.textAlign = 'center';
   [[0.22, '1x'], [0.58, '2x'], [0.76, '2.5x']].forEach(([f, l], i) => { const X = f * w; g.beginPath(); g.moveTo(X, m - 10); g.lineTo(X, m + 11); g.strokeStyle = i ? `rgb(${ROSE})` : `rgba(${CR},.9)`; g.lineWidth = 2; g.lineCap = 'round'; g.stroke(); g.fillStyle = `rgba(${CR},.9)`; g.fillText(l, X, 9); });
-  dot(g, Math.min(w - 6, Math.max(6, at)), m, t, 0, 4.4, ROSE);
+  dot(g, Math.min(w - 6, Math.max(6, at)), y, t, 0, 4.4, ROSE);
 }
 
 function knob(k, t) { const id = 'k-' + k, b = aim[id] != null && fit($('#' + id)); if (b) LOOKS.strands.knob(b.g, b.w / 2, ease(id, aim[id], 0.25), t); }
@@ -345,6 +345,6 @@ const wake = () => { if (!document.hidden && !calm.matches) requestAnimationFram
 document.addEventListener('visibilitychange', () => { wake(); if (!document.hidden) load(); });
 calm.addEventListener?.('change', () => (calm.matches ? draw(0) : wake()));
 
-{ let id; try { id = localStorage.getItem('btc-look'); } catch {} setLook(id); }
+{ let id; try { id = localStorage.getItem('btc-look-2'); } catch {} setLook(id); }
 load().then(() => st && renew()); wake();
 if (!PREVIEW) setInterval(() => { if (!document.hidden && $('#lock').hidden) load(); }, 10000);

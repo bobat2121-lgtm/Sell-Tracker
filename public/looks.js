@@ -1,5 +1,5 @@
-// Five ways to draw the meters. The app uses Strands, and lets the bitcoin
-// meter switch between all five. Every band either closes on itself,
+// Five ways to draw the meters. The app uses Tide for bitcoin and
+// Strands for the rest; the bitcoin meter can switch between all five. Every band either closes on itself,
 // thins to a point, or fades out, so nothing stops short at the ends.
 const OR = '247,147,26', CR = '242,237,227', GY = '128,121,108';
 const TAU = Math.PI * 2, SIN = Math.sin, COS = Math.cos;
@@ -105,13 +105,18 @@ const tide = {
     const q = rim(lvl); dot(g, cx + COS(q) * R, cy + SIN(q) * R, t, hot, 3.6);
   },
   zone(g, w, m, t, at, c = OR) {
-    const base = m + 9;
-    for (let i = 5; i >= 0; i--) { // still water ahead of bitcoin, a swell behind it
-      g.beginPath();
-      for (let x = 0; x <= w; x += 4) { const k = 1 - step(at - 26, at + 20, x), e = step(0, 22, x); g.lineTo(x, base - e * (k * (i * 3 + (i ? 1.7 : 0.4) * SIN(x * 0.06 - t * 1.1 + i * 0.7)) + (1 - k) * i * 0.55 * (1 - step(w - 40, w, x)) * (1 + 0.5 * SIN(x * 0.05 - t * 0.8 + i)))); }
-      const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, rgba(c, 0)); gr.addColorStop(clamp(Math.min(0.06, at / w)), rgba(c, 0.35 + i * 0.1)); gr.addColorStop(clamp(at / w), rgba(c, 0.4 + i * 0.1)); gr.addColorStop(clamp(at / w + 0.08), rgba(GY, 0.45)); gr.addColorStop(1, rgba(GY, 0.12));
-      line(g, gr, i === 5 ? 1.5 : 1);
+    // A swell up to where bitcoin is, a low grey sea ahead of it.
+    const base = m + 11, y = (x, i) => {
+      const k = 1 - step(at - 10, at + 34, x), e = step(0, 20, x) * (1 - step(w - 20, w, x)), a = i / 5;
+      return base - e * (k * (i * 2.9 + a * (2.5 * SIN(x * 0.052 - t * 1.25 + i * 0.35) + 1.1 * SIN(x * 0.021 + t * 0.6))) + (1 - k) * (i * 1.35 + a * (1.8 * SIN(x * 0.045 - t * 0.95 + i * 0.4) + 0.8 * SIN(x * 0.09 + t * 0.5))));
+    };
+    const fade = (hi, lo) => { const gr = g.createLinearGradient(0, 0, w, 0), p = clamp(at / w, 0.04, 0.9); gr.addColorStop(0, rgba(c, hi * 0.35)); gr.addColorStop(p * 0.6, rgba(c, hi)); gr.addColorStop(p, rgba(c, hi)); gr.addColorStop(p + 0.09, rgba(GY, lo)); gr.addColorStop(1, rgba(GY, lo * 0.5)); return gr; };
+    for (let i = 0; i <= 5; i++) {
+      g.beginPath(); for (let x = 0; x < w; x += 3) g.lineTo(x, y(x, i)); g.lineTo(w, base);
+      line(g, fade(0.3 + i * 0.13, 0.25 + i * 0.09), i === 5 ? 1.7 : 1);
+      if (i === 5) { g.closePath(); g.fillStyle = fade(0.2, 0.08); g.fill(); }
     }
+    return y(at, 5); // the marker rides the wave
   },
   knob(g, c, v, t) { vessel(g, c, c, c - 3, 0.04 + v * 0.92, t, 6, 1.1); },
   split(g, w, h, t, s) { for (let i = 0; i < 5; i++) split2(w, s, (a, b, c) => { g.beginPath(); for (let x = a; x < b; x += 4) { const e = pinch((x - a) / (b - a), 0.35); g.lineTo(x, h - 2 - e * (i * 2.7 + (i ? 1.3 : 0) * SIN(x * 0.045 - t * 0.9 + i * 0.7))); } g.lineTo(b, h - 2); line(g, rgba(c, 0.25 + i * 0.16), i === 4 ? 1.5 : 1); }); },
@@ -160,5 +165,5 @@ const corona = {
   split(g, w, h, t, s) { split2(w, s, (a, b, c) => { const n = Math.max(2, Math.floor((b - a) / 3)); for (let i = 0; i <= n; i++) { const x = a + 1 + (i / n) * (b - a - 2), L = 0.8 + pinch(i / n, 0.4) * (3.8 + 1.9 * SIN(x * 0.05 - t) + 1.1 * SIN(x * 0.12 + t * 0.6)); g.beginPath(); g.moveTo(x, h / 2 - L); g.lineTo(x, h / 2 + L); line(g, rgba(c, 0.6 + 0.25 * SIN(x * 0.05 - t)), 1.15); } }); },
 };
 
-export const LOOKS = { strands, orbit, tide, dust: grain, corona };
+export const LOOKS = { tide, strands, orbit, dust: grain, corona };
 export { dot };
