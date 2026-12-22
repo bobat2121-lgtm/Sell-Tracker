@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sell Tracker</title>
+<!--search-->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<!--app--><link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png"><!--/app-->
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="flow" aria-hidden="true"></canvas>
+
+<form id="lock" hidden>
+  <h1><em>Sell Tracker</em> is locked.</h1>
+  <div id="first" hidden>
+    <p>Put this on your Home Screen first. iPhones only allow alerts from there.</p>
+    <ol><li>Tap <b>Share</b> in Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Sell Tracker from its new icon.</li></ol>
+    <button type="button" class="link" id="anyway">Unlock here instead</button>
+  </div>
+  <div id="unlock">
+    <label for="code">Passcode</label>
+    <input id="code" type="password" autocomplete="current-password" required>
+    <button class="btn solid">Unlock</button>
+    <p id="lockMsg" role="alert"></p>
+  </div>
+</form>
+
+<main id="app" hidden>
+  <div id="ticker" aria-label="Prices"></div>
+
+  <header>
+    <p class="eyebrow" id="status"></p>
+    <h1 id="verdict" aria-live="polite"></h1>
+  </header>
+
+  <div id="due"></div>
+
+  <section class="card btc" style="--d:-9s">
+    <div class="row end"><span><strong id="mult">—</strong> <span class="small" id="btca">200-week average</span></span><span class="small" id="btcp"></span></div>
+    <canvas id="zone" role="img"></canvas>
+    <ol id="zones"></ol>
+  </section>
+
+  <section class="card total">
+    <div class="row"><h2>Total assets</h2><button class="link" id="edit">Edit holdings</button></div>
+    <div class="row end"><strong id="total">$0</strong><span id="pl"></span></div>
+    <canvas id="split" aria-hidden="true"></canvas>
+    <div class="row small"><span id="eqv"></span><span id="pfv"></span></div>
+  </section>
+
+  <div class="pair" id="gauges"></div>
+
+  <section class="card">
+    <div class="knobs" id="knobs"></div>
+    <button class="link" id="reset" hidden>Reset to the tested settings</button>
+  </section>
+
+  <section class="card" id="try" hidden></section>
+
+  <footer>
+    <button class="btn" id="alerts">Turn on alerts</button>
+    <button class="link" id="undo" hidden>Undo</button>
+    <button class="link" id="addKey" hidden>Price key</button>
+    <button class="link" id="design" aria-expanded="false" aria-controls="looks">Design</button>
+    <button class="link" id="lockNow">Lock</button>
+  </footer>
+  <div id="looks" role="group" aria-label="Bitcoin meter design" hidden></div>
+  <p id="note" role="status"></p>
+</main>
+
+<dialog id="holdings"><form method="dialog">
+  <h2>Your holdings</h2>
+  <div class="grid4"><span></span><span>Shares</span><span>Average price</span></div>
+  <div id="rows"></div>
+  <p class="err" role="alert"></p>
+  <div class="row"><button type="button" class="link cancel">Cancel</button><button class="btn solid">Save</button></div>
+</form></dialog>
+
+<dialog id="trade"><form method="dialog">
+  <h2></h2>
+  <p class="help">Change these to what you actually got. Your shares and break-even update from them.</p>
+  <div id="legs"></div>
+  <p class="err" role="alert"></p>
+  <div class="row"><button type="button" class="link cancel">Not yet</button><button class="btn solid">Save trade</button></div>
+</form></dialog>
+
+<dialog id="phone"><form method="dialog">
+  <h2>Alerts on this phone</h2>
+  <div id="how"></div>
+  <p class="err" role="alert"></p>
+  <div class="row"><button type="button" class="link cancel">Close</button><button class="btn solid" id="enable">Turn on</button></div>
+</form></dialog>
+
+<dialog id="price"><form method="dialog">
+  <h2>Price key</h2>
+  <p class="help">Live stock prices need a free key. Get one at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a>, copy it from their dashboard and paste it here.</p>
+  <input id="fkey" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Finnhub key">
+  <p class="err" role="alert"></p>
+  <div class="row"><button type="button" class="link cancel">Later</button><button class="btn solid">Save key</button></div>
+</form></dialog>
+
+<div id="ping" role="alert" hidden><b></b><span></span></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
