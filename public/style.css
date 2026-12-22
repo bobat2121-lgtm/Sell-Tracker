@@ -118,4 +118,4 @@ dialog input:focus,#code:focus{outline:0;border-color:var(--btc)}
 #unlock,#first{display:grid;gap:14px}#first p,#first ol{margin:0;font-size:17px;color:var(--cream)}#first ol{padding-left:22px;display:grid;gap:9px}#first b{color:var(--btc);font-weight:600}#first .link{justify-self:start}.help a{color:var(--btc)}
 @media(max-width:380px){.full .g .mid strong{font-size:17px}#looks button{font-size:12px}}
 #btcp{flex:none}
-#mult,#zones .on{color:#ff7aa8}
+#mult,#zones .on{color:var(--now)}

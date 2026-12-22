@@ -289,7 +289,7 @@ $('#design').onclick = () => { const l = $('#looks'); l.hidden = !l.hidden; $('#
 /* ---------- motion: fine strands that drift, tighten and warm near a trigger ---------- */
 const aim = { split: 1 }, cur = {}, boxes = new Map();
 let heat = 0, warm = 0, last = 0;
-const OR = '247,147,26', CR = '242,237,227', ROSE = '255,122,168', SIN = Math.sin;
+const OR = '247,147,26', CR = '242,237,227', SIN = Math.sin;
 function fit(c) {
   let b = boxes.get(c);
   if (!b) { b = { g: c.getContext('2d') }; boxes.set(c, b); new ResizeObserver(() => { b.w = c.clientWidth; b.h = c.clientHeight; const d = Math.min(2, devicePixelRatio || 1); c.width = b.w * d; c.height = b.h * d; b.g.setTransform(d, 0, 0, d, 0, 0); if (calm.matches) draw(0); }).observe(c); }
@@ -320,12 +320,17 @@ function gauge(n, t) {
 // Each zone keeps a fixed width, so its label underneath always fits.
 const ZW = [0, 0.22, 0.58, 0.76, 1], ZX = [0.4, 1, 2, 2.5, 3.5];
 function zoneAt(x) { const c = Math.min(3.5, Math.max(0.4, x)), i = ZX.findIndex((v, j) => j < 4 && c <= ZX[j + 1]); return ZW[i] + ((c - ZX[i]) / (ZX[i + 1] - ZX[i])) * (ZW[i + 1] - ZW[i]); }
+// The meter's color: each band runs from a lighter to a richer shade of one hue.
+const HUES = [[0.4, 1, [205, 189, 255], [165, 134, 248]], [1, 1.5, [146, 200, 255], [66, 146, 252]], [1.5, 2, [148, 231, 178], [46, 192, 106]], [2, 2.5, [255, 233, 145], [250, 200, 24]], [2.5, 3.5, [255, 150, 141], [240, 58, 50]]];
+function hue(x) { const [a, b, lo, hi] = HUES.findLast((h) => x >= h[0]) || HUES[0], k = Math.min(1, Math.max(0, (x - a) / (b - a))); return lo.map((v, i) => Math.round(v + (hi[i] - v) * k)).join(); }
+let shown;
 function zones(t) {
-  const b = fit($('#zone')); if (!b) return; const { g, w, h } = b, at = ease('zone', aim.zone || 0) * w, m = h / 2 + 4;
-  const y = look.zone(g, w, m, t, at, ROSE) ?? m;
+  const b = fit($('#zone')); if (!b) return; const { g, w, h } = b, at = ease('zone', aim.zone || 0) * w, m = h / 2 + 4, now = hue(tween.mult?.v || 0); // same value as the number on screen
+  if (now !== shown) $('.btc').style.setProperty('--now', `rgb(${(shown = now)})`);
+  const y = look.zone(g, w, m, t, at, now) ?? m;
   g.font = '500 11.5px Plex, system-ui, sans-serif'; g.textAlign = 'center';
-  [[0.22, '1x'], [0.58, '2x'], [0.76, '2.5x']].forEach(([f, l], i) => { const X = f * w; g.beginPath(); g.moveTo(X, m - 10); g.lineTo(X, m + 11); g.strokeStyle = i ? `rgb(${ROSE})` : `rgba(${CR},.9)`; g.lineWidth = 2; g.lineCap = 'round'; g.stroke(); g.fillStyle = `rgba(${CR},.9)`; g.fillText(l, X, 9); });
-  dot(g, Math.min(w - 6, Math.max(6, at)), y, t, 0, 4.4, ROSE);
+  [[0.22, '1x'], [0.58, '2x'], [0.76, '2.5x']].forEach(([f, l], i) => { const X = f * w; g.beginPath(); g.moveTo(X, m - 10); g.lineTo(X, m + 11); g.strokeStyle = `rgba(${CR},.9)`; g.lineWidth = 2; g.lineCap = 'round'; g.stroke(); g.fillStyle = `rgba(${CR},.9)`; g.fillText(l, X, 9); });
+  dot(g, Math.min(w - 6, Math.max(6, at)), y, t, 0, 4.4, now);
 }
 
 function knob(k, t) { const id = 'k-' + k, b = aim[id] != null && fit($('#' + id)); if (b) LOOKS.strands.knob(b.g, b.w / 2, ease(id, aim[id], 0.25), t); }

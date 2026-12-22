@@ -224,7 +224,7 @@ export const usd = (n, d = 2) => (n || 0).toLocaleString('en-US', { style: 'curr
 export const qty = (n) => (n || 0).toLocaleString('en-US', { maximumFractionDigits: n >= 100 ? 1 : 2 });
 export const pct = (x, d = 0) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) + '%';
 // Rounded, but never across a line: 1.998 must not read as 2.00.
-export const mult = (x) => { const r = Math.round(x * 100) / 100; return (zoneOf(r) === zoneOf(x) ? r : Math.floor(x * 100) / 100).toFixed(2) + 'x'; };
+export const mult = (x) => { const r = Math.round(x * 100) / 100; return (zoneOf(r) === zoneOf(x) && r >= 1.5 === x >= 1.5 ? r : Math.floor(x * 100) / 100).toFixed(2) + 'x'; };
 const legText = (legs) => legs.map((l) => `${l.sh ? qty(l.sh) + ' ' : ''}${l.s}`).join(' and ');
 
 export function alertText(a) {
